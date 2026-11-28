@@ -1,0 +1,48 @@
+{
+  "id": "demo-beta",
+  "nombre": "Demo Beta",
+  "pais": "ES",
+  "enfoque": "emulador",
+  "descripcion": "Proyecto de ejemplo: emulador de alto nivel centrado en precisión de la GPU.",
+  "alta": "2026-11-21",
+  "equipo": [
+    "Ejemplo Tres"
+  ],
+  "autores_github": [
+    "ejemplo-beta"
+  ],
+  "discord": "ejemplo.beta",
+  "demo": true,
+  "avances": [
+    {
+      "fecha": "2026-11-22",
+      "fase": "arranca",
+      "hitos": [
+        "arranca",
+        "menu"
+      ],
+      "nota": "Llega al menú principal.",
+      "verificacion": "revisado",
+      "issue": 2
+    },
+    {
+      "fecha": "2026-11-27",
+      "fase": "jugable-fallos",
+      "hitos": [
+        "arranca",
+        "menu",
+        "mundo",
+        "control"
+      ],
+      "nota": "Carga el mundo con artefactos gráficos, se puede mover al personaje.",
+      "verificacion": "revisado",
+      "fps": 6,
+      "hardware": {
+        "cpu": "i7-12700K",
+        "gpu": "RX 7800 XT",
+        "ram": "32 GB"
+      },
+      "issue": 7
+    }
+  ]
+}

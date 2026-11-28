@@ -1,0 +1,35 @@
+{
+  "id": "demo-gamma",
+  "nombre": "Demo Gamma",
+  "pais": "AR",
+  "enfoque": "capa",
+  "descripcion": "Proyecto de ejemplo: capa de compatibilidad sobre Vulkan.",
+  "alta": "2026-11-23",
+  "equipo": [
+    "Ejemplo Cuatro",
+    "Ejemplo Cinco",
+    "Ejemplo Seis"
+  ],
+  "autores_github": [
+    "ejemplo-gamma"
+  ],
+  "demo": true,
+  "avances": [
+    {
+      "fecha": "2026-11-26",
+      "fase": "arranca",
+      "hitos": [
+        "arranca",
+        "menu",
+        "mundo"
+      ],
+      "nota": "Carga el mundo pero el control no responde todavía.",
+      "verificacion": "autodeclarado",
+      "fps": 4,
+      "hardware": {
+        "gpu": "RTX 3060"
+      },
+      "issue": 6
+    }
+  ]
+}

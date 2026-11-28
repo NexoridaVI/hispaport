@@ -1,0 +1,101 @@
+# Generado por tools/plantillas.py desde hispaport/formularios.py. No lo edites a mano.
+name: "Registrar proyecto"
+description: "Da de alta tu port en el ranking hispano de HispaPort."
+title: "[Alta] "
+labels: ["alta-proyecto"]
+body:
+  - type: markdown
+    attributes:
+      value: "Un moderador revisará el formulario. Cuando lo apruebe, la web se actualiza sola en unos minutos. **Nunca** pongas enlaces de descarga ni archivos del juego."
+  - type: input
+    id: nombre
+    attributes:
+      label: "Nombre del proyecto"
+      description: "Como queréis que aparezca en el ranking (máx. 60)."
+      placeholder: "Ej.: Proyecto Vicecity"
+    validations:
+      required: true
+  - type: dropdown
+    id: pais
+    attributes:
+      label: "País"
+      description: "Desde dónde trabaja el equipo (el de la mayoría)."
+      options:
+        - "España"
+        - "México"
+        - "Argentina"
+        - "Colombia"
+        - "Chile"
+        - "Perú"
+        - "Venezuela"
+        - "Ecuador"
+        - "Guatemala"
+        - "Cuba"
+        - "Bolivia"
+        - "República Dominicana"
+        - "Honduras"
+        - "Paraguay"
+        - "El Salvador"
+        - "Nicaragua"
+        - "Costa Rica"
+        - "Panamá"
+        - "Uruguay"
+        - "Puerto Rico"
+        - "Guinea Ecuatorial"
+        - "EE. UU. (comunidad hispana)"
+        - "Otro país"
+    validations:
+      required: true
+  - type: dropdown
+    id: enfoque
+    attributes:
+      label: "Enfoque técnico"
+      options:
+        - "Recompilación estática"
+        - "Emulador"
+        - "Capa de compatibilidad"
+        - "Reenlazador"
+        - "Puente de API"
+        - "Investigación"
+        - "Otro enfoque"
+    validations:
+      required: true
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: "Descripción"
+      description: "Qué hacéis y cómo, en 1-3 frases. Sin enlaces (máx. 600)."
+    validations:
+      required: true
+  - type: input
+    id: equipo
+    attributes:
+      label: "Equipo"
+      description: "Nombres o alias separados por comas."
+      placeholder: "Ana, Txema, El Chino"
+  - type: input
+    id: coautores
+    attributes:
+      label: "Coautores en GitHub"
+      description: "Usuarios de GitHub que también podrán publicar avances (tú ya estás incluido)."
+      placeholder: "@usuario1, @usuario2"
+  - type: input
+    id: discord
+    attributes:
+      label: "Usuario de Discord"
+      description: "Opcional. Para que la comunidad pueda contactaros."
+  - type: input
+    id: x
+    attributes:
+      label: "Usuario de X"
+      description: "Opcional. Sin la @."
+      placeholder: "mi_proyecto"
+  - type: checkboxes
+    id: normas
+    attributes:
+      label: "Normas"
+      options:
+        - label: "No distribuyo el juego ni archivos filtrados, ni enlazaré descargas o ejecutables."
+          required: true
+        - label: "Lo que publico es mío o de mi equipo y acepto que aparezca en HispaPort."
+          required: true

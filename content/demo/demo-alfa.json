@@ -1,0 +1,69 @@
+{
+  "id": "demo-alfa",
+  "nombre": "Demo Alfa",
+  "pais": "MX",
+  "enfoque": "recompilacion",
+  "descripcion": "Proyecto de ejemplo: recompilación estática del ejecutable con un traductor de shaders propio.",
+  "alta": "2026-11-20",
+  "equipo": [
+    "Ejemplo Uno",
+    "Ejemplo Dos"
+  ],
+  "autores_github": [
+    "ejemplo-alfa"
+  ],
+  "x": "ejemplo",
+  "demo": true,
+  "avances": [
+    {
+      "fecha": "2026-11-21",
+      "fase": "arranca",
+      "hitos": [
+        "arranca"
+      ],
+      "nota": "Arranca y muestra el logo, se cierra al cargar.",
+      "verificacion": "autodeclarado",
+      "issue": 1
+    },
+    {
+      "fecha": "2026-11-24",
+      "fase": "jugable-fallos",
+      "hitos": [
+        "arranca",
+        "menu",
+        "mundo",
+        "control"
+      ],
+      "nota": "Ya carga el mundo y se puede caminar. Sin audio.",
+      "verificacion": "revisado",
+      "fps": 9.5,
+      "hardware": {
+        "cpu": "Ryzen 7 7700X",
+        "gpu": "RTX 4070",
+        "ram": "32 GB"
+      },
+      "issue": 4
+    },
+    {
+      "fecha": "2026-11-28",
+      "fase": "jugable-fallos",
+      "hitos": [
+        "arranca",
+        "menu",
+        "mundo",
+        "control",
+        "conducir",
+        "audio"
+      ],
+      "nota": "Conducción estable y audio arreglado. Siguiente objetivo: misiones.",
+      "verificacion": "verificado",
+      "fps": 18,
+      "hardware": {
+        "cpu": "Ryzen 7 7700X",
+        "gpu": "RTX 4070",
+        "ram": "32 GB"
+      },
+      "issue": 9
+    }
+  ]
+}

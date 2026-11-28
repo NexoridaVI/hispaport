@@ -1,0 +1,85 @@
+# Generado por tools/plantillas.py desde hispaport/formularios.py. No lo edites a mano.
+name: "Publicar avance"
+description: "Cuenta un progreso nuevo de tu proyecto (FPS, hitos, fase)."
+title: "[Avance] "
+labels: ["avance"]
+body:
+  - type: markdown
+    attributes:
+      value: "Un moderador revisará el formulario. Cuando lo apruebe, la web se actualiza sola en unos minutos. **Nunca** pongas enlaces de descarga ni archivos del juego."
+  - type: input
+    id: proyecto
+    attributes:
+      label: "Identificador del proyecto"
+      description: "Aparece en vuestra ficha de HispaPort («ID del proyecto»)."
+      placeholder: "proyecto-vicecity"
+    validations:
+      required: true
+  - type: dropdown
+    id: fase
+    attributes:
+      label: "Fase actual"
+      options:
+        - "Investigación"
+        - "Arranca"
+        - "Jugable con fallos"
+        - "Jugable"
+        - "Estable"
+    validations:
+      required: true
+  - type: checkboxes
+    id: hitos
+    attributes:
+      label: "Qué funciona ya"
+      description: "Marca todo lo que funciona HOY. El progreso del ranking sale de aquí."
+      options:
+        - label: "Arranca el ejecutable"
+        - label: "Llega al menú principal"
+        - label: "Carga el mundo abierto"
+        - label: "Se controla al personaje"
+        - label: "Se puede conducir"
+        - label: "Misiones jugables"
+        - label: "Audio funcionando"
+        - label: "30 minutos sin cierres"
+  - type: input
+    id: fps
+    attributes:
+      label: "FPS medios"
+      description: "Opcional. Número aproximado jugando."
+      placeholder: "24"
+  - type: textarea
+    id: nota
+    attributes:
+      label: "Novedad"
+      description: "Qué habéis conseguido desde el último avance. Sin enlaces (máx. 500)."
+    validations:
+      required: true
+  - type: input
+    id: cpu
+    attributes:
+      label: "CPU de pruebas"
+      placeholder: "Ryzen 7 5800X3D"
+  - type: input
+    id: gpu
+    attributes:
+      label: "GPU de pruebas"
+      placeholder: "RTX 4070"
+  - type: input
+    id: ram
+    attributes:
+      label: "RAM"
+      placeholder: "32 GB"
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: "Evidencia para moderación"
+      description: "Vídeo o captura vuestra que lo demuestre (YouTube, X…). Solo la ve el equipo de moderación: la web NO la enlaza. Sin evidencia el avance sale como «Autodeclarado»."
+  - type: checkboxes
+    id: normas
+    attributes:
+      label: "Normas"
+      options:
+        - label: "No distribuyo el juego ni archivos filtrados, ni enlazaré descargas o ejecutables."
+          required: true
+        - label: "Lo que publico es mío o de mi equipo y acepto que aparezca en HispaPort."
+          required: true

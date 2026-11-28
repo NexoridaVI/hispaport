@@ -1,0 +1,16 @@
+{
+  "id": "demo-delta",
+  "nombre": "Demo Delta",
+  "pais": "CO",
+  "enfoque": "investigacion",
+  "descripcion": "Proyecto de ejemplo: análisis del formato de archivos y documentación pública.",
+  "alta": "2026-11-28",
+  "equipo": [
+    "Ejemplo Siete"
+  ],
+  "autores_github": [
+    "ejemplo-delta"
+  ],
+  "demo": true,
+  "avances": []
+}
