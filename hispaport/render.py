@@ -214,11 +214,13 @@ class Sitio:
 <li class="fila{top}" data-pais="{esc(p.pais)}">
   <span class="pos">{pos}</span>
   <a class="fila-nombre" href="proyecto/{esc(p.id)}.html"><b>{esc(p.nombre)}</b><small>{esc(m.ENFOQUES[p.enfoque])}</small></a>
-  <span class="fila-pais">{pais(p.pais)}</span>
-  <span class="fila-fase"><span class="fase fase-{esc(p.fase)}">{esc(m.FASES[p.fase])}</span></span>
   <span class="fila-progreso">{barra(p.progreso)}<b>{p.progreso}<small> %</small></b></span>
   <span class="fila-fps"><b>{fps_txt(p.fps)}</b><small>FPS</small></span>
-  <span class="fila-verif">{sello(p.verificacion)}<small>{esc(hace(p.actualizado, self.hoy))}</small></span>
+  <span class="fila-meta">
+    <span class="fila-pais">{pais(p.pais)}</span>
+    <span class="fila-fase"><span class="fase fase-{esc(p.fase)}">{esc(m.FASES[p.fase])}</span></span>
+    <span class="fila-verif">{sello(p.verificacion)}<small>{esc(hace(p.actualizado, self.hoy))}</small></span>
+  </span>
 </li>"""
 
     def _avance_li(self, p: m.Proyecto, a: m.Avance, root: str, con_proyecto: bool) -> str:
