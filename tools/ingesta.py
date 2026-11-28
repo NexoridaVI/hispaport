@@ -71,8 +71,11 @@ def main() -> int:
     ap.add_argument("evento", type=Path)
     ap.add_argument("--contenido", type=Path, default=RAIZ / "content" / "proyectos")
     ap.add_argument("--mensaje", type=Path, required=True)
-    ap.add_argument("--base-url", default="")
+    ap.add_argument("--base-url", default=None, help="por defecto, «url» de content/site.json")
     a = ap.parse_args()
+    if a.base_url is None:
+        cfg = json.loads((RAIZ / "content" / "site.json").read_text(encoding="utf-8"))
+        a.base_url = cfg.get("url") or ""
     evento = json.loads(a.evento.read_text(encoding="utf-8"))
     ok, mensaje = procesar(evento, a.contenido, a.base_url)
     a.mensaje.write_text(mensaje + "\n", encoding="utf-8")

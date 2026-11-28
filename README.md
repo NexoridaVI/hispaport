@@ -32,11 +32,12 @@ Vista previa: configuración `hispaport` de `.claude/launch.json` (puerto 8791).
 
 ## Puesta en marcha en GitHub
 
-1. Crear el repositorio y subir `main`.
-2. *Settings → Pages → Source*: **GitHub Actions**.
-3. Crear las etiquetas `aprobado`, `verificado`, `alta-proyecto` y `avance`.
-4. *Settings → Secrets and variables → Actions → Variables*: `HISPAPORT_URL` = URL pública con `/` final.
-5. Rellenar `repo`, `url` y `discord` en `content/site.json`.
+Repositorio: `NexoridaVI/hispaport` → https://nexoridavi.github.io/hispaport/
+
+1. *Settings → Pages → Source*: **GitHub Actions**.
+2. Las etiquetas `aprobado`, `verificado`, `alta-proyecto` y `avance` las crea sola la Action
+   `preparar.yml` en cada push a `main`.
+3. `repo`, `url` y `discord` se configuran en `content/site.json`.
 
 ## Normas de contenido
 

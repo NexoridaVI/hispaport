@@ -1,0 +1,26 @@
+name: Preparar etiquetas
+
+# Crea (o actualiza) las etiquetas que usan los formularios y la moderación.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/preparar.yml]
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  etiquetas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Crear etiquetas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          crear() { gh label create "$1" --repo "$GITHUB_REPOSITORY" --color "$2" --description "$3" --force; }
+          crear "aprobado"      "2ea043" "Moderación: publicar este alta o avance en la web"
+          crear "verificado"    "22d3b0" "Moderación: comprobado en directo (sello Verificado por HispaPort)"
+          crear "alta-proyecto" "ffb02e" "Formulario: registrar proyecto"
+          crear "avance"        "ff5a4e" "Formulario: publicar avance"

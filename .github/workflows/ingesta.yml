@@ -30,10 +30,8 @@ jobs:
           python-version: "3.12"
       - name: Procesar el issue
         id: procesar
-        env:
-          BASE_URL: ${{ vars.HISPAPORT_URL }}
         run: |
-          if python -I tools/ingesta.py "$GITHUB_EVENT_PATH" --mensaje "$RUNNER_TEMP/mensaje.md" --base-url "$BASE_URL"; then
+          if python -I tools/ingesta.py "$GITHUB_EVENT_PATH" --mensaje "$RUNNER_TEMP/mensaje.md"; then
             echo "publicado=si" >> "$GITHUB_OUTPUT"
           else
             echo "publicado=no" >> "$GITHUB_OUTPUT"
