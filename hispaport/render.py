@@ -307,7 +307,7 @@ class Sitio:
   <div class="pista-avatares {alto}">{"".join(avatares)}</div>
   {barra_pista(lider.progreso if lider else 0)}
   <div class="pista-etiquetas">{"".join(etiquetas)}</div>
-  <p class="pista-fin"><b>100 %</b>Completo</p>
+  <p class="pista-fin"><b>100 %</b><span>Completo</span></p>
 </div>"""
 
     def _panel_general(self, root: str) -> str:

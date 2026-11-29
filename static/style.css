@@ -291,7 +291,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3r
 .pista-etiquetas .si { color: var(--tinta); font-weight: 600; }
 .pista-etiquetas .si b { color: var(--oro); }
 .pista-etiquetas .si::before { background: var(--oro); }
-.pista-fin { position: absolute; right: 0; bottom: 0; margin: 0; text-align: right; font-size: .8rem; color: var(--tenue); }
+.pista-fin { position: absolute; right: 0; bottom: 2.5rem; margin: 0; text-align: right; font-size: .8rem; color: var(--tenue); }
 .pista-fin b { display: block; font-size: .7rem; }
 
 .panel-grafica { border-top: 1px solid var(--linea); margin-top: 1.4rem; padding-top: 1.2rem; }
@@ -365,6 +365,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3r
   .tp-pct b { font-size: 1.8rem; }
   .pista-etiquetas span { font-size: .68rem; }
   .pista-etiquetas span::before { display: none; }
+  .pista-fin { font-size: .68rem; }
+  .pista-fin span { display: none; }
   .avatar { width: 34px; height: 34px; font-size: .7rem; }
 }
 
