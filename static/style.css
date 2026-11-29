@@ -63,7 +63,6 @@ h2 { font-size: 1.25rem; }
 .menu { display: flex; gap: .3rem; flex-wrap: wrap; }
 .menu a { color: var(--suave); padding: .4rem .8rem; border-radius: 999px; font-size: .95rem; }
 .menu a:hover, .menu a[aria-current] { color: var(--tinta); background: var(--cristal-2); text-decoration: none; }
-.menu .externo { color: var(--tenue); }
 
 main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3rem; }
 
@@ -244,7 +243,6 @@ button.boton {
 }
 @media (max-width: 760px) {
   .dos-col, .ancha-izq { grid-template-columns: 1fr; }
-    .menu .externo { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 

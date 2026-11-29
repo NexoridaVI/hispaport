@@ -116,7 +116,6 @@ class Sitio:
             f'<a href="{root}{h}"{" aria-current=\"page\"" if k == activo else ""}>{t}</a>' for h, t, k in nav)
         aviso_demo = ('<div class="aviso-demo">Vista previa con <b>datos de ejemplo</b>: '
                       'estos proyectos no existen.</div>') if self.demo else ""
-        pw = esc(self.cfg.get("portwatch", "https://portwatch-vi.xyz/"))
         discord = self.cfg.get("discord") or ""
         enlace_discord = f'<a href="{esc(discord)}" rel="noopener">Discord</a> · ' if discord else ""
         canon = self.cfg.get("url") or ""
@@ -145,14 +144,14 @@ class Sitio:
   <a class="marca" href="{root}index.html" aria-label="HispaPort, inicio">
     <img src="{root}static/favicon.svg" alt="" width="34" height="34"><span>Hispa<em>Port</em></span>
   </a>
-  <nav class="menu">{enlaces}<a class="externo" href="{pw}" rel="noopener">Ranking mundial ↗</a></nav>
+  <nav class="menu">{enlaces}</nav>
 </header>
 <main>
 {cuerpo}
 </main>
 <footer class="pie">
   <p><b>HispaPort</b> · El ranking de los ports de GTA VI hechos en España y Latinoamérica.</p>
-  <p>{enlace_discord}<a href="{root}feed.xml">RSS</a> · <a href="{root}data/proyectos.json">Datos JSON</a> · Ranking mundial en <a href="{pw}" rel="noopener">PortWatch VI</a></p>
+  <p>{enlace_discord}<a href="{root}feed.xml">RSS</a> · <a href="{root}data/proyectos.json">Datos JSON</a></p>
   <p class="legal">Proyecto de la comunidad sin relación con Rockstar Games ni Take-Two Interactive. HispaPort no aloja ni enlaza el juego, archivos filtrados ni descargas. Los datos los publican los propios equipos; los marcados como «Autodeclarado» no se han comprobado.</p>
 </footer>
 <dialog id="aviso-proximamente" class="aviso-proximamente" aria-labelledby="titulo-proximamente" closedby="any">
