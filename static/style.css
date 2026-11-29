@@ -89,6 +89,31 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3r
 .boton-principal { background: var(--azul); color: #f2f3ff; border: 0; box-shadow: 0 10px 30px -12px var(--azul); }
 .boton-principal:hover { background: #6d7cff; }
 
+button.boton {
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.aviso-proximamente {
+  width: min(26rem, calc(100% - 2rem));
+  padding: clamp(1.5rem, 6vw, 2.5rem);
+  color: var(--tinta);
+  text-align: center;
+  background: linear-gradient(145deg, #202651, #10142c 70%);
+  border: 1px solid rgba(143, 155, 255, .4);
+  border-radius: var(--radio);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .55);
+}
+.aviso-proximamente::backdrop {
+  background: rgba(8, 11, 27, .65);
+  backdrop-filter: blur(8px);
+}
+.aviso-proximamente h2 {
+  font-size: clamp(1.45rem, 5vw, 2rem);
+  margin: 0 0 1.5rem;
+}
+
 /* Bloques y tarjetas */
 .bloque { margin-top: 2.5rem; }
 .bloque-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }

@@ -1,5 +1,6 @@
-document.querySelectorAll("[data-registro-proximamente]").forEach((boton) => {
-  boton.addEventListener("click", () => window.alert("Disponible muy pronto"));
+const avisoProximamente = document.getElementById("aviso-proximamente");
+document.querySelectorAll("[data-proximamente]").forEach((boton) => {
+  boton.addEventListener("click", () => avisoProximamente.showModal());
 });
 
 // HispaPort: filtro por país del ranking. La web funciona igual sin JavaScript.

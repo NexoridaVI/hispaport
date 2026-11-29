@@ -155,6 +155,12 @@ class Sitio:
   <p>{enlace_discord}<a href="{root}feed.xml">RSS</a> · <a href="{root}data/proyectos.json">Datos JSON</a> · Ranking mundial en <a href="{pw}" rel="noopener">PortWatch VI</a></p>
   <p class="legal">Proyecto de la comunidad sin relación con Rockstar Games ni Take-Two Interactive. HispaPort no aloja ni enlaza el juego, archivos filtrados ni descargas. Los datos los publican los propios equipos; los marcados como «Autodeclarado» no se han comprobado.</p>
 </footer>
+<dialog id="aviso-proximamente" class="aviso-proximamente" aria-labelledby="titulo-proximamente" closedby="any">
+  <h2 id="titulo-proximamente">Disponible muy pronto</h2>
+  <form method="dialog">
+    <button class="boton boton-principal" autofocus>Cerrar</button>
+  </form>
+</dialog>
 </body>
 </html>
 """
@@ -173,8 +179,8 @@ class Sitio:
   <h1>Los ports de GTA VI<br><span class="degradado">hechos en español</span></h1>
   <p class="entradilla">El ranking de los equipos hispanohablantes que intentan llevar GTA VI a PC. Cada equipo publica sus avances y la comunidad sigue su progreso semana a semana.</p>
   <div class="acciones">
-    <button class="boton boton-principal" type="button" data-registro-proximamente>Registrar mi proyecto</button>
-    <a class="boton" href="{self.form_url('avance', root)}" rel="noopener">Publicar un avance</a>
+    <button class="boton boton-principal" type="button" data-proximamente aria-haspopup="dialog">Registrar mi proyecto</button>
+    <button class="boton" type="button" data-proximamente aria-haspopup="dialog">Publicar un avance</button>
   </div>
 </section>"""
 
@@ -199,7 +205,7 @@ class Sitio:
   <div class="tarjeta vacio">
     <h2>Aún no hay proyectos</h2>
     <p>¿Estás portando GTA VI desde España o Latinoamérica? Registra tu proyecto y sé el primero del ranking.</p>
-    <button class="boton boton-principal" type="button" data-registro-proximamente>Registrar mi proyecto</button>
+    <button class="boton boton-principal" type="button" data-proximamente aria-haspopup="dialog">Registrar mi proyecto</button>
   </div>
 </section>"""
 
@@ -511,7 +517,7 @@ class Sitio:
       <dt>ID del proyecto</dt><dd><code>{esc(p.id)}</code></dd>
       {f'<dt>Contacto</dt><dd>{"<br>".join(contacto)}</dd>' if contacto else ""}
     </dl>
-    <a class="boton boton-principal" href="{esc(self.form_url('avance', root, p.id))}" rel="noopener">¿Eres del equipo? Publica un avance</a>
+    <button class="boton boton-principal" type="button" data-proximamente aria-haspopup="dialog">¿Eres del equipo? Publica un avance</button>
   </aside>
 </section>"""
         return self.pagina(f"{p.nombre} · HispaPort",
@@ -571,13 +577,13 @@ class Sitio:
     <span class="num">1</span>
     <h2>Registra el proyecto</h2>
     <p>Nombre, país, enfoque técnico y equipo. Necesitas una cuenta de GitHub, que es la que podrá publicar avances (puedes añadir coautores).</p>
-    <button class="boton boton-principal" type="button" data-registro-proximamente>Registrar proyecto</button>
+    <button class="boton boton-principal" type="button" data-proximamente aria-haspopup="dialog">Registrar proyecto</button>
   </div>
   <div class="tarjeta paso-grande">
     <span class="num">2</span>
     <h2>Publica avances</h2>
     <p>Cada vez que consigas algo: hasta dónde llega, historia, gráficos, estabilidad, FPS y tu equipo de pruebas. Adjunta evidencia para que salga como «Evidencia revisada».</p>
-    <a class="boton" href="{self.form_url('avance', root)}" rel="noopener">Publicar avance</a>
+    <button class="boton" type="button" data-proximamente aria-haspopup="dialog">Publicar avance</button>
   </div>
 </section>
 {sin_repo}
