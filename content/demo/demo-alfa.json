@@ -17,26 +17,17 @@
   "avances": [
     {
       "fecha": "2026-11-21",
-      "fase": "arranca",
-      "hitos": [
-        "arranca"
-      ],
-      "nota": "Arranca y muestra el logo, se cierra al cargar.",
+      "etapa": "exe",
+      "nota": "Arranca el ejecutable y se cierra al cargar.",
       "verificacion": "autodeclarado",
       "issue": 1
     },
     {
       "fecha": "2026-11-24",
-      "fase": "jugable-fallos",
-      "hitos": [
-        "arranca",
-        "menu",
-        "mundo",
-        "control"
-      ],
-      "nota": "Ya carga el mundo y se puede caminar. Sin audio.",
-      "verificacion": "revisado",
+      "etapa": "mundo",
+      "nota": "Ya carga el mundo, pero aún no se puede mover al personaje.",
       "fps": 9.5,
+      "verificacion": "revisado",
       "hardware": {
         "cpu": "Ryzen 7 7700X",
         "gpu": "RTX 4070",
@@ -46,26 +37,27 @@
     },
     {
       "fecha": "2026-11-28",
-      "fase": "jugable-fallos",
-      "hitos": [
-        "arranca",
-        "menu",
-        "mundo",
-        "control",
-        "conducir",
-        "audio"
-      ],
-      "nota": "Conducción estable y audio arreglado. Siguiente objetivo: misiones.",
-      "verificacion": "verificado",
+      "etapa": "jugable",
+      "historia": "primeras",
+      "graficos": "iluminado",
+      "estabilidad": "cortas",
       "fps": 18,
+      "nota": "¡Jugable! Se completan las primeras misiones. Siguiente objetivo: estabilidad.",
+      "verificacion": "verificado",
       "hardware": {
         "cpu": "Ryzen 7 7700X",
         "gpu": "RTX 4070",
         "ram": "32 GB"
       },
       "issue": 9,
+      "funciona": [
+        "Conducción y físicas de vehículos",
+        "Guardado y carga de partida",
+        "Audio y diálogos"
+      ],
       "bloqueos": [
-        "Las misiones se cierran al empezar la segunda cinemática",
+        "Se cierra al empezar la segunda cinemática",
+        "Faltan reflejos y niebla volumétrica",
         "Tirones la primera vez mientras compila shaders"
       ]
     }

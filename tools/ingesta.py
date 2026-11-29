@@ -57,7 +57,8 @@ def procesar(evento: dict, carpeta: Path, base_url: str = "") -> tuple[bool, str
             p.avances.sort(key=lambda a: (a.fecha, a.issue or 0))
             m.guardar_proyecto(p, carpeta)
             return True, (
-                f"✅ Avance publicado en **{p.nombre}**: {m.FASES[avance.fase]}, progreso {avance.progreso} %"
+                f"✅ Avance publicado en **{p.nombre}**: {m.ETAPA_NOMBRE[avance.etapa]}, "
+                f"puntuación {avance.progreso:g} / 100".replace(".", ",")
                 + (f", {avance.fps:g} FPS" if avance.fps is not None else "")
                 + f" · {m.VERIFICACION[avance.verificacion]}."
             )

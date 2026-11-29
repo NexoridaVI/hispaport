@@ -38,9 +38,9 @@ ALTA_OK = {
     "discord": "vicecity.dev", "x": "@vicecity_mx", "normas": f.NORMAS,
 }
 AVANCE_OK = {
-    "proyecto": "proyecto-vicecity", "fase": "Jugable con fallos",
-    "hitos": ["Arranca el ejecutable", "Llega al menú principal", "Carga el mundo abierto"],
-    "fps": "17,5", "nota": "Ya carga el mundo.", "gpu": "RTX 4070", "evidencia": "vídeo para mods",
+    "proyecto": "proyecto-vicecity", "etapa": "Jugable", "historia": "Primeras misiones",
+    "graficos": "Iluminado, pero faltan efectos importantes", "estabilidad": "Aguanta sesiones cortas",
+    "fps": "18", "nota": "Ya carga el mundo.", "gpu": "RTX 4070", "evidencia": "vídeo para mods",
     "normas": f.NORMAS,
 }
 
@@ -51,8 +51,27 @@ def evento(numero: int, autor: str, etiquetas: list[str], body: str) -> dict:
 
 
 class Modelo(unittest.TestCase):
-    def test_pesos_suman_100(self):
-        self.assertEqual(sum(p for _, _, p in m.HITOS), 100)
+    def test_puntuacion_suma_100(self):
+        self.assertEqual(m.ETAPAS[-1][2] + sum(mx for _, _, mx, _ in m.BARRAS), 100)
+        tope = m.avance_desde_dict({"fecha": "2026-11-21", "etapa": "jugable", "nota": "n", "fps": 60,
+                                    "historia": "completo", "graficos": "igual", "estabilidad": "estable"})
+        self.assertEqual(tope.progreso, 100)
+
+    def test_barras_solo_cuentan_desde_jugable(self):
+        base = {"fecha": "2026-11-21", "nota": "n", "fps": 30, "historia": "completo",
+                "graficos": "igual", "estabilidad": "estable"}
+        self.assertEqual(m.avance_desde_dict({**base, "etapa": "mundo"}).progreso, 40)
+        self.assertEqual(m.avance_desde_dict({**base, "etapa": "jugable"}).progreso, 100)
+
+    def test_ejemplo_de_la_tabla(self):
+        # Jugable (50) + primeras misiones 2/6·17,5 + iluminado 2/4·12,5 + 18/30·10 + sesiones cortas 2/4·10
+        a = m.avance_desde_dict({"fecha": "2026-11-21", "etapa": "jugable", "nota": "n", "fps": 18,
+                                 "historia": "primeras", "graficos": "iluminado", "estabilidad": "cortas"})
+        self.assertEqual(a.progreso, 73.1)
+        self.assertEqual({k: pts for k, _, pts, _, _ in a.barras()},
+                         {"historia": 5.83, "graficos": 6.25, "rendimiento": 6.0, "estabilidad": 5.0})
+        with self.assertRaises(m.DatoInvalido):
+            m.avance_desde_dict({"fecha": "2026-11-21", "etapa": "jugable", "nota": "n", "historia": "inventado"})
 
     def test_fps(self):
         self.assertEqual(m.leer_fps("17,5"), 17.5)
@@ -79,14 +98,13 @@ class Modelo(unittest.TestCase):
             m.limpiar_x("no vale/espacios")
 
     def test_ranking(self):
-        def p(pid, hitos, fps, verif="autodeclarado"):
+        def p(pid, etapa, fps, verif="autodeclarado"):
             return m.proyecto_desde_dict({
                 "id": pid, "nombre": pid, "pais": "ES", "enfoque": "otro", "descripcion": "x",
                 "alta": "2026-11-20", "autores_github": ["a"],
-                "avances": [{"fecha": "2026-11-21", "fase": "arranca", "hitos": hitos, "nota": "n",
+                "avances": [{"fecha": "2026-11-21", "etapa": etapa, "nota": "n",
                              "fps": fps, "verificacion": verif}]})
-        orden = m.ranking([p("c", ["arranca"], 50), p("a", ["arranca", "menu"], 5),
-                           p("b", ["arranca", "menu"], 5, "verificado")])
+        orden = m.ranking([p("c", "exe", 50), p("a", "menu", 5), p("b", "menu", 5, "verificado")])
         self.assertEqual([x.id for x in orden], ["b", "a", "c"])
 
     def test_demo_valido(self):
@@ -118,12 +136,17 @@ class Formularios(unittest.TestCase):
 
     def test_avance_y_verificacion(self):
         pid, a = f.avance_desde_issue(cuerpo(f.AVANCE, AVANCE_OK), 5, HOY, verificado=False)
-        self.assertEqual((pid, a.fase, a.fps, a.progreso, a.verificacion),
-                         ("proyecto-vicecity", "jugable-fallos", 17.5, 35, "revisado"))
+        self.assertEqual((pid, a.etapa, a.historia, a.fps, a.progreso, a.verificacion),
+                         ("proyecto-vicecity", "jugable", "primeras", 18.0, 73.1, "revisado"))
         _, a2 = f.avance_desde_issue(cuerpo(f.AVANCE, {**AVANCE_OK, "evidencia": ""}), 5, HOY, False)
         self.assertEqual(a2.verificacion, "autodeclarado")
         _, a3 = f.avance_desde_issue(cuerpo(f.AVANCE, AVANCE_OK), 5, HOY, verificado=True)
         self.assertEqual(a3.verificacion, "verificado")
+
+    def test_avance_sin_barras(self):
+        sin = {**AVANCE_OK, "etapa": "Menú principal", "historia": "", "graficos": "", "estabilidad": ""}
+        _, a = f.avance_desde_issue(cuerpo(f.AVANCE, sin), 5, HOY, False)
+        self.assertEqual((a.etapa, a.historia, a.progreso), ("menu", "inicio", 30))
 
     def test_bloqueos(self):
         _, a = f.avance_desde_issue(cuerpo(f.AVANCE, {**AVANCE_OK, "bloqueos": "- Sin audio\n\n• Tirones"}), 5, HOY, False)
@@ -162,7 +185,7 @@ class Ingesta(unittest.TestCase):
         ok, _ = ingesta.procesar(evento(5, "Colega-1", ["avance", "aprobado"], cuerpo(f.AVANCE, AVANCE_OK)), self.dir)
         self.assertFalse(ok)
         p = m.cargar_proyectos(self.dir)[0]
-        self.assertEqual((len(p.avances), p.progreso, p.fps), (1, 35, 17.5))
+        self.assertEqual((len(p.avances), p.progreso, p.fps), (1, 73.1, 18.0))
 
     def test_avance_de_un_extrano(self):
         ingesta.procesar(evento(3, "Autora", ["alta-proyecto"], cuerpo(f.ALTA, ALTA_OK)), self.dir)
@@ -209,12 +232,15 @@ class Web(unittest.TestCase):
         p = m.proyecto_desde_dict({
             "id": "malo", "nombre": "<script>alert(1)</script>", "pais": "ES", "enfoque": "otro",
             "descripcion": "\"><img src=x onerror=alert(1)>", "alta": "2026-11-20", "autores_github": ["a"],
-            "avances": [{"fecha": "2026-11-21", "fase": "arranca", "hitos": [], "nota": "<b>hola</b>"}]})
+            "avances": [{"fecha": "2026-11-21", "etapa": "exe", "nota": "<b>hola</b>",
+                         "funciona": ["<script>x</script>"], "bloqueos": ["<i>roto</i>"]}]})
         s = Sitio({"repo": "a/b"}, [p], HOY)
         for pagina in (s.portada(), s.ficha(p)):
             self.assertNotIn("<script>alert", pagina)
             self.assertNotIn("<img src=x", pagina)
             self.assertNotIn("<b>hola</b>", pagina)
+            self.assertNotIn("<i>roto</i>", pagina)
+            self.assertNotIn("<script>x", pagina)
 
     def test_panel_vacio_y_con_lider(self):
         vacio = Sitio({"repo": "a/b"}, [], HOY).portada()
@@ -224,7 +250,8 @@ class Web(unittest.TestCase):
         s = Sitio({"repo": "a/b"}, demos, HOY)
         html_ = s.portada()
         lider = s.proyectos[0]
-        self.assertIn(f'<span class="degradado">{lider.progreso}</span>', html_)
+        self.assertIn('<span class="degradado">73,1</span>', html_)
+        self.assertEqual(lider.progreso, 73.1)
         self.assertIn("avatar x-", html_)
         self.assertIn("Qué lo bloquea", html_)
         self.assertEqual(html_.count('<li class="tp'), len(demos))

@@ -1,4 +1,4 @@
-"""Modelo de datos de HispaPort: países, enfoques, fases, hitos y validación de fichas.
+"""Modelo de datos de HispaPort: países, enfoques, puntuación (etapas + cuatro barras) y validación.
 
 Cada proyecto vive en content/proyectos/<id>.json. Todo lo que llega por formulario es dato
 de terceros: se valida aquí con reglas estrictas y se escapa siempre al renderizar.
@@ -31,36 +31,55 @@ ENFOQUES: dict[str, str] = {
     "otro": "Otro enfoque",
 }
 
-FASES: dict[str, str] = {
-    "investigacion": "Investigación",
-    "arranca": "Arranca",
-    "jugable-fallos": "Jugable con fallos",
-    "jugable": "Jugable",
-    "estable": "Estable",
-}
+# Puntuación sobre 100, en dos mitades.
+# 0-50: hasta dónde llega el port (una escalera; cuenta la etapa más alta alcanzada).
+# (clave, nombre, puntos, qué significa)
+ETAPAS: list[tuple[str, str, int, str]] = [
+    ("preparacion", "Preparación", 0, "Investigando o preparando el entorno; aún no se ejecuta nada."),
+    ("exe", "Exe en marcha", 10, "El ejecutable del juego arranca, aunque no se vea nada."),
+    ("frame", "Primer frame", 20, "Se dibuja la primera imagen en pantalla."),
+    ("menu", "Menú principal", 30, "Llega al menú principal y se puede navegar."),
+    ("mundo", "En el mundo", 40, "Carga una partida y se ve el mundo abierto."),
+    ("jugable", "Jugable", 50, "Se controla al personaje y se puede jugar."),
+]
+ETAPA_NOMBRE = {k: n for k, n, _, _ in ETAPAS}
+ETAPA_PTS = {k: pts for k, _, pts, _ in ETAPAS}
+ETAPA_ORDEN = {k: i for i, (k, _, _, _) in enumerate(ETAPAS)}
 
-# (clave, texto, peso). Los pesos suman 100: el progreso es la suma de hitos conseguidos.
-HITOS: list[tuple[str, str, int]] = [
-    ("arranca", "Arranca el ejecutable", 10),
-    ("menu", "Llega al menú principal", 10),
-    ("mundo", "Carga el mundo abierto", 15),
-    ("control", "Se controla al personaje", 15),
-    ("conducir", "Se puede conducir", 10),
-    ("misiones", "Misiones jugables", 15),
-    ("audio", "Audio funcionando", 10),
-    ("estable", "30 minutos sin cierres", 15),
+# 50-100: pasado Jugable, cuatro barras en paralelo. Historia, gráficos y estabilidad
+# siguen niveles escritos; rendimiento es FPS medios ÷ 30 (tope 1).
+HISTORIA: dict[str, str] = {
+    "inicio": "Atascado en el inicio",
+    "prologo": "Prólogo superado",
+    "primeras": "Primeras misiones",
+    "acto1": "Primer acto",
+    "mitad": "Mitad de la historia",
+    "creditos": "Historia principal hasta los créditos",
+    "completo": "Completado al 100 %",
+}
+GRAFICOS: dict[str, str] = {
+    "roto": "Negro o roto",
+    "formas": "Formas dibujadas, casi sin luz o en negro",
+    "iluminado": "Iluminado, pero faltan efectos importantes",
+    "casi": "Casi como en consola, fallos menores",
+    "igual": "Igual que en consola",
+}
+ESTABILIDAD: dict[str, str] = {
+    "constante": "Falla constantemente",
+    "amenudo": "Se cierra a menudo",
+    "cortas": "Aguanta sesiones cortas",
+    "ocasional": "Cierres ocasionales",
+    "estable": "Estable en sesiones largas",
+}
+# (clave, nombre, puntos máximos, qué mide)
+BARRAS: list[tuple[str, str, float, str]] = [
+    ("historia", "Historia", 17.5, "Hasta dónde se puede jugar."),
+    ("graficos", "Gráficos", 12.5, "Lo cerca que está la imagen de la consola."),
+    ("rendimiento", "Rendimiento", 10.0, "FPS medios ÷ 30, en un PC concreto."),
+    ("estabilidad", "Estabilidad", 10.0, "Desde fallar constantemente hasta estable en sesiones largas."),
 ]
-HITO_TEXTO = {k: t for k, t, _ in HITOS}
-HITO_CORTO = {"arranca": "Arranca", "menu": "Menú", "mundo": "Mundo", "control": "Control",
-              "conducir": "Conducir", "misiones": "Misiones", "audio": "Audio", "estable": "Estable"}
-# Mini-barras de la tarjeta: cada grupo es una parte del progreso (se muestra en % del grupo).
-GRUPOS: list[tuple[str, list[str]]] = [
-    ("Arranque", ["arranca", "menu"]),
-    ("Jugabilidad", ["mundo", "control", "conducir", "misiones"]),
-    ("Acabado", ["audio", "estable"]),
-]
-FPS_OBJETIVO = 60
-HITO_PESO = {k: p for k, _, p in HITOS}
+NIVELES = {"historia": HISTORIA, "graficos": GRAFICOS, "estabilidad": ESTABILIDAD}
+FPS_REFERENCIA = 30
 
 VERIFICACION: dict[str, str] = {
     "verificado": "Verificado por HispaPort",
@@ -82,18 +101,43 @@ class DatoInvalido(ValueError):
 @dataclass
 class Avance:
     fecha: date
-    fase: str
+    etapa: str
     nota: str
-    hitos: list[str] = field(default_factory=list)
+    historia: str = "inicio"
+    graficos: str = "roto"
+    estabilidad: str = "constante"
     fps: float | None = None
     hardware: dict[str, str] = field(default_factory=dict)
     verificacion: str = "autodeclarado"
     issue: int | None = None
+    funciona: list[str] = field(default_factory=list)
     bloqueos: list[str] = field(default_factory=list)
 
     @property
-    def progreso(self) -> int:
-        return sum(HITO_PESO[h] for h in self.hitos)
+    def jugable(self) -> bool:
+        return self.etapa == "jugable"
+
+    def barras(self) -> list[tuple[str, str, float, float, str]]:
+        """(clave, nombre, puntos, máximo, texto del nivel) de las cuatro barras."""
+        out = []
+        for clave, nombre, maximo, _ in BARRAS:
+            if clave == "rendimiento":
+                frac = min(self.fps or 0, FPS_REFERENCIA) / FPS_REFERENCIA
+                texto = f"{self.fps:g} FPS".replace(".", ",") if self.fps is not None else "Sin datos"
+            else:
+                niveles = list(NIVELES[clave])
+                valor = getattr(self, clave)
+                frac = niveles.index(valor) / (len(niveles) - 1)
+                texto = NIVELES[clave][valor]
+            out.append((clave, nombre, round(maximo * frac, 2), maximo, texto))
+        return out
+
+    @property
+    def progreso(self) -> float:
+        total = ETAPA_PTS[self.etapa]
+        if self.jugable:  # las barras solo suman a partir de Jugable
+            total += sum(pts for _, _, pts, _, _ in self.barras())
+        return round(total, 1)
 
 
 @dataclass
@@ -117,16 +161,16 @@ class Proyecto:
         return self.avances[-1] if self.avances else None
 
     @property
-    def progreso(self) -> int:
-        return self.ultimo.progreso if self.ultimo else 0
+    def progreso(self) -> float:
+        return self.ultimo.progreso if self.ultimo else 0.0
 
     @property
     def fps(self) -> float | None:
         return self.ultimo.fps if self.ultimo else None
 
     @property
-    def fase(self) -> str:
-        return self.ultimo.fase if self.ultimo else "investigacion"
+    def etapa(self) -> str:
+        return self.ultimo.etapa if self.ultimo else "preparacion"
 
     @property
     def verificacion(self) -> str:
@@ -222,15 +266,32 @@ def _lista_texto(valor: object, campo: str, maximo: int, largo: int) -> list[str
 
 # ---------------------------------------------------------------- (de)serialización
 
+def _lineas(valor: object, campo: str) -> list[str]:
+    """Lista corta de frases (o texto con una por línea, con o sin viñetas)."""
+    valor = valor or []
+    if isinstance(valor, str):
+        valor = [b.strip(" -•*\t") for b in valor.splitlines()]
+    if not isinstance(valor, list):
+        raise DatoInvalido(f"«{campo}» mal formado.")
+    valor = [b for b in valor if isinstance(b, str) and b.strip()]
+    if len(valor) > 5:
+        raise DatoInvalido(f"«{campo}»: como mucho 5 líneas.")
+    return [limpiar_texto(b, campo, 160) for b in valor]
+
+
+def _nivel(d: dict, clave: str, por_defecto: str) -> str:
+    valor = d.get(clave) or por_defecto
+    if valor not in NIVELES[clave]:
+        raise DatoInvalido(f"Nivel de {clave} desconocido: {valor!r}.")
+    return valor
+
+
 def avance_desde_dict(d: dict) -> Avance:
     if not isinstance(d, dict):
         raise DatoInvalido("Avance mal formado.")
-    fase = d.get("fase")
-    if fase not in FASES:
-        raise DatoInvalido(f"Fase desconocida: {fase!r}.")
-    hitos = d.get("hitos", [])
-    if not isinstance(hitos, list) or any(h not in HITO_PESO for h in hitos) or len(set(hitos)) != len(hitos):
-        raise DatoInvalido("Lista de hitos no válida.")
+    etapa = d.get("etapa")
+    if etapa not in ETAPA_PTS:
+        raise DatoInvalido(f"Etapa desconocida: {etapa!r}.")
     verif = d.get("verificacion", "autodeclarado")
     if verif not in VERIFICACION:
         raise DatoInvalido(f"Verificación desconocida: {verif!r}.")
@@ -241,22 +302,19 @@ def avance_desde_dict(d: dict) -> Avance:
     issue = d.get("issue")
     if issue is not None and (not isinstance(issue, int) or issue < 1):
         raise DatoInvalido("Número de issue no válido.")
-    bloqueos = d.get("bloqueos", []) or []
-    if isinstance(bloqueos, str):
-        bloqueos = [b.strip(" -•*	") for b in bloqueos.splitlines()]
-    bloqueos = [b for b in bloqueos if isinstance(b, str) and b.strip()]
-    if len(bloqueos) > 5:
-        raise DatoInvalido("«Qué lo bloquea»: como mucho 5 líneas.")
     return Avance(
         fecha=_fecha(d.get("fecha"), "fecha"),
-        fase=fase,
+        etapa=etapa,
         nota=limpiar_texto(d.get("nota"), "novedad", 500),
-        hitos=[k for k, _, _ in HITOS if k in hitos],  # orden canónico
+        historia=_nivel(d, "historia", "inicio"),
+        graficos=_nivel(d, "graficos", "roto"),
+        estabilidad=_nivel(d, "estabilidad", "constante"),
         fps=leer_fps(d.get("fps")),
         hardware={k: v for k, v in hardware.items() if v},
         verificacion=verif,
         issue=issue,
-        bloqueos=[limpiar_texto(b, "qué lo bloquea", 160) for b in bloqueos],
+        funciona=_lineas(d.get("funciona"), "qué funciona"),
+        bloqueos=_lineas(d.get("bloqueos"), "qué lo bloquea"),
     )
 
 
@@ -296,12 +354,15 @@ def proyecto_desde_dict(d: dict) -> Proyecto:
 
 
 def avance_a_dict(a: Avance) -> dict:
-    d: dict = {"fecha": a.fecha.isoformat(), "fase": a.fase, "hitos": a.hitos, "nota": a.nota,
+    d: dict = {"fecha": a.fecha.isoformat(), "etapa": a.etapa, "historia": a.historia,
+               "graficos": a.graficos, "estabilidad": a.estabilidad, "nota": a.nota,
                "verificacion": a.verificacion}
     if a.fps is not None:
         d["fps"] = a.fps
     if a.hardware:
         d["hardware"] = a.hardware
+    if a.funciona:
+        d["funciona"] = a.funciona
     if a.bloqueos:
         d["bloqueos"] = a.bloqueos
     if a.issue is not None:

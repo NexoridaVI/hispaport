@@ -1,6 +1,6 @@
 # Generado por tools/plantillas.py desde hispaport/formularios.py. No lo edites a mano.
 name: "Publicar avance"
-description: "Cuenta un progreso nuevo de tu proyecto (FPS, hitos, fase)."
+description: "Cuenta un progreso nuevo de tu proyecto: etapa, historia, gráficos, FPS y estabilidad."
 title: "[Avance] "
 labels: ["avance"]
 body:
@@ -16,36 +16,59 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: fase
+    id: etapa
     attributes:
-      label: "Fase actual"
+      label: "Hasta dónde llega"
+      description: "La etapa más alta que alcanzáis hoy. Da de 0 a 50 puntos: Preparación (0): Investigando o preparando el entorno; aún no se ejecuta nada. · Exe en marcha (10): El ejecutable del juego arranca, aunque no se vea nada. · Primer frame (20): Se dibuja la primera imagen en pantalla. · Menú principal (30): Llega al menú principal y se puede navegar. · En el mundo (40): Carga una partida y se ve el mundo abierto. · Jugable (50): Se controla al personaje y se puede jugar."
       options:
-        - "Investigación"
-        - "Arranca"
-        - "Jugable con fallos"
+        - "Preparación"
+        - "Exe en marcha"
+        - "Primer frame"
+        - "Menú principal"
+        - "En el mundo"
         - "Jugable"
-        - "Estable"
     validations:
       required: true
-  - type: checkboxes
-    id: hitos
+  - type: dropdown
+    id: historia
     attributes:
-      label: "Qué funciona ya"
-      description: "Marca todo lo que funciona HOY. El progreso del ranking sale de aquí."
+      label: "Historia"
+      description: "Hasta dónde se puede jugar. Junto con gráficos, rendimiento y estabilidad, suma los últimos 50 puntos, pero solo cuenta si habéis llegado a «Jugable»."
       options:
-        - label: "Arranca el ejecutable"
-        - label: "Llega al menú principal"
-        - label: "Carga el mundo abierto"
-        - label: "Se controla al personaje"
-        - label: "Se puede conducir"
-        - label: "Misiones jugables"
-        - label: "Audio funcionando"
-        - label: "30 minutos sin cierres"
+        - "Atascado en el inicio"
+        - "Prólogo superado"
+        - "Primeras misiones"
+        - "Primer acto"
+        - "Mitad de la historia"
+        - "Historia principal hasta los créditos"
+        - "Completado al 100 %"
+  - type: dropdown
+    id: graficos
+    attributes:
+      label: "Gráficos"
+      description: "Lo cerca que está la imagen de la consola."
+      options:
+        - "Negro o roto"
+        - "Formas dibujadas, casi sin luz o en negro"
+        - "Iluminado, pero faltan efectos importantes"
+        - "Casi como en consola, fallos menores"
+        - "Igual que en consola"
+  - type: dropdown
+    id: estabilidad
+    attributes:
+      label: "Estabilidad"
+      description: "Cuánto aguanta sin cerrarse."
+      options:
+        - "Falla constantemente"
+        - "Se cierra a menudo"
+        - "Aguanta sesiones cortas"
+        - "Cierres ocasionales"
+        - "Estable en sesiones largas"
   - type: input
     id: fps
     attributes:
       label: "FPS medios"
-      description: "Opcional. Número aproximado jugando."
+      description: "Opcional. Número aproximado jugando en el PC de pruebas (rendimiento = FPS ÷ 30, máx. 10 puntos)."
       placeholder: "24"
   - type: textarea
     id: nota
@@ -54,6 +77,12 @@ body:
       description: "Qué habéis conseguido desde el último avance. Sin enlaces (máx. 500)."
     validations:
       required: true
+  - type: textarea
+    id: funciona
+    attributes:
+      label: "Qué funciona"
+      description: "Opcional. Lo más destacable que ya funciona, una cosa por línea (máx. 5 líneas de 160 caracteres)."
+      placeholder: "Conducción y físicas de vehículos\nGuardado de partida"
   - type: textarea
     id: bloqueos
     attributes:

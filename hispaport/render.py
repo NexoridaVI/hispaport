@@ -58,33 +58,32 @@ def iniciales(nombre: str) -> str:
     return nombre[:2].capitalize()
 
 
-def segmentos(hitos: list[str], clase: str = "") -> str:
-    """Barra de 8 tramos (uno por hito, ancho = su peso); se encienden los hitos conseguidos."""
-    hechos = set(hitos)
-    tramos = "".join(f'<span class="seg peso-{peso}{' si' if k in hechos else ''}" title="{esc(t)}"></span>'
-                     for k, t, peso in m.HITOS)
-    return (f'<div class="segmentos {clase}" role="img" aria-label="{len(hechos)} de {len(m.HITOS)} hitos '
-            f'conseguidos">{tramos}</div>')
+def pct_txt(valor: float) -> str:
+    """73.1 → «73,1»; 40.0 → «40»."""
+    return f"{round(valor, 1):g}".replace(".", ",")
 
 
-def barra_pista(pct: int) -> str:
-    """Pista general: relleno continuo hasta pct (azul → oro según la posición) y una división por hito."""
-    pct = max(0, min(100, int(pct)))
-    cortes, acumulado = [], 0
-    for _, _, peso in m.HITOS[:-1]:
-        acumulado += peso
-        cortes.append(f'<rect x="{acumulado - .2:g}" width=".4" height="10" class="pista-corte"/>')
-    return f"""<svg class="pista-barra" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="El líder va por el {pct} %">
+def barra_pista(pct: float, clase: str = "") -> str:
+    """Barra 0-100: relleno continuo hasta pct (azul → oro según la posición), con un corte en cada
+    etapa (10, 20, 30, 40 y 50); el tramo 50-100 es el de las cuatro barras."""
+    pct = max(0.0, min(100.0, float(pct)))
+    cortes = "".join(f'<rect x="{pts - .2:g}" width=".4" height="10" class="pista-corte"/>'
+                     for _, _, pts, _ in m.ETAPAS[1:])
+    return f"""<svg class="pista-barra {clase}" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="{pct_txt(pct)} de 100 puntos">
     <defs>
       <linearGradient id="pista-grad" gradientUnits="userSpaceOnUse" x1="0" x2="100" y1="0" y2="0"><stop offset="0" stop-color="#5b6cff"/><stop offset=".55" stop-color="#b0a6f5"/><stop offset="1" stop-color="#e8b84a"/></linearGradient>
       <clipPath id="pista-clip"><rect width="100" height="10" rx="1.2" ry="5"/></clipPath>
     </defs>
     <g clip-path="url(#pista-clip)">
       <rect width="100" height="10" class="pista-fondo"/>
-      <rect width="{pct}" height="10" fill="url(#pista-grad)"/>
-      {"".join(cortes)}
+      <rect width="{pct:g}" height="10" fill="url(#pista-grad)"/>
+      {cortes}
     </g>
   </svg>"""
+
+
+def etapa_alcanzada(etapa: str, k: str) -> bool:
+    return m.ETAPA_ORDEN[k] <= m.ETAPA_ORDEN[etapa]
 
 
 def sello(verif: str) -> str:
@@ -188,7 +187,7 @@ class Sitio:
 <section class="bloque" id="ranking">
   <div class="bloque-cab">
     <h2>Ranking hispano</h2>
-    <p>Ordenado por progreso real (hitos conseguidos). <a href="participar.html#puntuacion">¿Cómo se calcula?</a></p>
+    <p>Ordenado por puntuación: etapa alcanzada y, desde «Jugable», cuatro barras. <a href="participar.html#puntuacion">¿Cómo se calcula?</a></p>
   </div>
   <div class="filtros" role="group" aria-label="Filtrar por país">{filtros}</div>
   <ol class="ranking-tarjetas">{filas}</ol>
@@ -278,11 +277,11 @@ class Sitio:
     def _pista(self, root: str) -> str:
         con = [p for p in self.proyectos if p.avances]
         lider = con[0] if con else None
-        # Avatares: los 8 mejores, colocados en su %; si se pisan, suben un nivel.
+        # Avatares: los 8 mejores, colocados en su puntuación; si se pisan, suben un nivel.
         niveles: list[int] = []
         avatares = []
         for p in sorted(con[:8], key=lambda p: p.progreso):
-            x = max(2, min(98, p.progreso))
+            x = max(2, min(98, round(p.progreso)))
             nivel = next((i for i, ult in enumerate(niveles) if x - ult >= 6), len(niveles))
             nivel = min(nivel, 3)
             if nivel == len(niveles):
@@ -294,14 +293,15 @@ class Sitio:
                 es_lider = " lider" + (" der" if x >= 80 else " izq" if x <= 20 else "")
             avatares.append(
                 f'<a class="avatar x-{x} nivel-{nivel}{es_lider}" href="{root}proyecto/{esc(p.id)}.html" '
-                f'title="{esc(p.nombre)} · {p.progreso} %"><span>{esc(iniciales(p.nombre))}</span></a>')
+                f'title="{esc(p.nombre)} · {pct_txt(p.progreso)} %"><span>{esc(iniciales(p.nombre))}</span></a>')
         alto = f"alto-{min(len(niveles), 4)}"
-        acumulado, etiquetas = 0, []
-        for i, (k, _, peso) in enumerate(m.HITOS):
-            hecho = " si" if lider and k in lider.ultimo.hitos else ""
-            etiquetas.append(f'<span class="peso-{peso}{" abajo" if i % 2 else ""}{hecho}">'
-                             f'<b>{acumulado} %</b>{esc(m.HITO_CORTO[k])}</span>')
-            acumulado += peso
+        etiquetas = []
+        for i, (k, nombre, pts, _) in enumerate(m.ETAPAS):
+            hecho = " si" if lider and etapa_alcanzada(lider.etapa, k) else ""
+            ancho = "peso-50" if k == "jugable" else "peso-10"
+            extra = ('<em>Historia · Gráficos · Rendimiento · Estabilidad</em>' if k == "jugable" else "")
+            etiquetas.append(f'<span class="{ancho}{" abajo" if i % 2 else ""}{hecho}">'
+                             f'<b>{pts} %</b>{esc(nombre)}{extra}</span>')
         return f"""
 <div class="pista">
   <div class="pista-avatares {alto}">{"".join(avatares)}</div>
@@ -315,21 +315,21 @@ class Sitio:
         lider = con[0] if con else None
         semana = self.hoy - timedelta(days=7)
         n_semana = sum(1 for p in self.proyectos for a in p.avances if a.fecha > semana)
+        arrancan = sum(1 for p in con if etapa_alcanzada(p.etapa, "exe"))
         if lider:
             top3 = [p.progreso for p in con[:3]]
-            mundo = sum(1 for p in con if "mundo" in p.ultimo.hitos)
-            cifra = f"{lider.progreso}"
+            cifra = pct_txt(lider.progreso)
             texto = (f'Líder: <a href="{root}proyecto/{esc(lider.id)}.html"><b>{esc(lider.nombre)}</b></a> '
-                     f'{pais(lider.pais)} · ha llegado a «{esc(m.FASES[lider.fase])}» {sello(lider.verificacion)}')
-            tiles = [(m.FASES[lider.fase], "fase del líder"),
-                     (f"{round(sum(top3) / len(top3))} %", f"media del top {len(top3)}"),
-                     (f"{mundo} / {len(self.proyectos)}", "cargan el mundo"),
+                     f'{pais(lider.pais)} · ha llegado a «{esc(m.ETAPA_NOMBRE[lider.etapa])}» {sello(lider.verificacion)}')
+            tiles = [(m.ETAPA_NOMBRE[lider.etapa], "etapa más avanzada"),
+                     (f"{pct_txt(sum(top3) / len(top3))} %", f"media del top {len(top3)}"),
+                     (f"{arrancan} / {len(self.proyectos)}", "arrancan el juego"),
                      (str(n_semana), "avances esta semana")]
         else:
             cifra = "0"
             texto = "Todavía no hay líder: el primer equipo que publique un avance aparecerá aquí."
-            tiles = [("—", "fase del líder"), ("—", "media del top 3"),
-                     (f"0 / {len(self.proyectos)}", "cargan el mundo"), ("0", "avances esta semana")]
+            tiles = [("—", "etapa más avanzada"), ("—", "media del top 3"),
+                     (f"0 / {len(self.proyectos)}", "arrancan el juego"), ("0", "avances esta semana")]
         cajas = "".join(f'<div><b>{esc(v)}</b><span>{esc(t)}</span></div>' for v, t in tiles)
         return f"""
 <section class="bloque" id="progreso">
@@ -340,31 +340,35 @@ class Sitio:
     <div class="panel-cajas">{cajas}</div>
     {self._pista(root)}
     <div class="panel-grafica">
-      <p class="panel-sub">Progreso del líder, día a día</p>
+      <p class="panel-sub">Puntuación del líder, día a día</p>
       {self._grafica_lider()}
     </div>
   </div>
 </section>"""
 
+    def _barras_html(self, ult: m.Avance | None) -> str:
+        """Las cuatro barras (historia, gráficos, rendimiento, estabilidad) con su nivel."""
+        if ult:
+            filas = ult.barras()
+        else:
+            filas = [(k, n, 0.0, mx, "Sin datos") for k, n, mx, _ in m.BARRAS]
+        cuenta = "" if ult and ult.jugable else " no-cuenta"
+        cajas = "".join(
+            f'<div class="{k}{cuenta}"><p><b>{esc(n)}</b><span title="{esc(t)}">{esc(t)}</span></p>'
+            f'{barra(round(pts * 100 / mx), "mini")}</div>' for k, n, pts, mx, t in filas)
+        aviso = ('<p class="nota-barras">Estas barras suman puntos a partir de «Jugable».</p>' if cuenta else "")
+        return f'<div class="tp-metricas">{cajas}</div>{aviso}'
+
     # ------------------------------------------------------------ tarjeta del ranking
     def _tarjeta(self, pos: int, p: m.Proyecto) -> str:
         top = " top" if pos <= 3 and p.progreso > 0 else ""
         ult = p.ultimo
-        hitos = ult.hitos if ult else []
         ficha = f"proyecto/{esc(p.id)}.html"
-        puntos = "".join(f'<li class="{"si" if k in hitos else "no"}">{esc(m.HITO_CORTO[k])}</li>'
-                         for k, _, _ in m.HITOS)
-        metricas = []
-        for nombre, claves in m.GRUPOS:
-            total = sum(m.HITO_PESO[k] for k in claves)
-            hecho = sum(m.HITO_PESO[k] for k in claves if k in hitos)
-            n_hechos = sum(1 for k in claves if k in hitos)
-            metricas.append((nombre, f"{n_hechos}/{len(claves)} hitos", round(hecho * 100 / total)))
-        fps_pct = round(min(p.fps or 0, m.FPS_OBJETIVO) * 100 / m.FPS_OBJETIVO)
-        metricas.append(("Rendimiento", f"{fps_txt(p.fps)} FPS" if p.fps is not None else "sin datos", fps_pct))
-        cajas = "".join(f'<div><p><b>{esc(n)}</b><span>{esc(v)}</span></p>{barra(pct, "mini")}</div>'
-                        for n, v, pct in metricas)
-        funciona = [m.HITO_TEXTO[k] for k in hitos]
+        puntos = "".join(f'<li class="{"si" if etapa_alcanzada(p.etapa, k) else "no"}">{esc(n)}</li>'
+                         for k, n, _, _ in m.ETAPAS)
+        funciona = list(ult.funciona) if ult else []
+        if ult and not funciona:
+            funciona = [f"{m.ETAPA_NOMBRE[ult.etapa]}: " + next(d for k, _, _, d in m.ETAPAS if k == ult.etapa)]
         if ult and ult.fps is not None:
             gpu = ult.hardware.get("gpu")
             funciona.append(f"{fps_txt(ult.fps)} FPS de media" + (f" con {gpu}" if gpu else ""))
@@ -381,13 +385,13 @@ class Sitio:
     <span class="pos">{pos}</span>
     <span class="avatar-g" aria-hidden="true">{esc(iniciales(p.nombre))}</span>
     <div class="tp-titulo"><a href="{ficha}"><b>{esc(p.nombre)}</b></a><small>{esc(equipo or m.PAISES[p.pais])}</small></div>
-    <div class="tp-pct"><b>{p.progreso}<small>%</small></b><span>{esc(m.FASES[p.fase])}</span></div>
+    <div class="tp-pct"><b>{pct_txt(p.progreso)}<small>%</small></b><span>{esc(m.ETAPA_NOMBRE[p.etapa])}</span></div>
   </div>
   <div class="tp-chips"><span class="chip-dato">{esc(m.ENFOQUES[p.enfoque])}</span>{pais(p.pais)}{fps_chip}{sello(p.verificacion)}</div>
   <p class="tp-desc">{esc(p.descripcion)}</p>
-  {segmentos(hitos)}
+  {barra_pista(p.progreso, "pequena")}
   <ul class="tp-puntos">{puntos}</ul>
-  <div class="tp-metricas">{cajas}</div>
+  {self._barras_html(ult)}
   <details class="tp-detalles">
     <summary><span class="ver">Ver detalles</span><span class="ocultar">Ocultar detalles</span></summary>
     <div class="tp-listas">
@@ -405,12 +409,12 @@ class Sitio:
 
     def _avance_li(self, p: m.Proyecto, a: m.Avance, root: str, con_proyecto: bool) -> str:
         cab = (f'<a href="{root}proyecto/{esc(p.id)}.html"><b>{esc(p.nombre)}</b></a> {pais(p.pais, False)}'
-               if con_proyecto else f"<b>{esc(m.FASES[a.fase])}</b>")
-        datos = [f"{a.progreso} %"]
+               if con_proyecto else f"<b>{esc(m.ETAPA_NOMBRE[a.etapa])}</b>")
+        datos = [f"{pct_txt(a.progreso)} %"]
         if a.fps is not None:
             datos.append(f"{fps_txt(a.fps)} FPS")
         if con_proyecto:
-            datos.append(esc(m.FASES[a.fase]))
+            datos.append(esc(m.ETAPA_NOMBRE[a.etapa]))
         hw = " · ".join(esc(a.hardware[k]) for k in ("cpu", "gpu", "ram") if k in a.hardware)
         nota = esc(a.nota).replace("\n", "<br>")
         return f"""
@@ -446,11 +450,10 @@ class Sitio:
     def ficha(self, p: m.Proyecto) -> str:
         root = "../"
         pos = self.proyectos.index(p) + 1
-        conseguidos = set(p.ultimo.hitos) if p.ultimo else set()
         hitos = "".join(
-            f'<li class="{"si" if k in conseguidos else "no"}"><span class="check" aria-hidden="true">'
-            f'{"✓" if k in conseguidos else ""}</span>{esc(t)}<small>+{peso}</small></li>'
-            for k, t, peso in m.HITOS)
+            f'<li class="{"si" if etapa_alcanzada(p.etapa, k) else "no"}"><span class="check" aria-hidden="true">'
+            f'{"✓" if etapa_alcanzada(p.etapa, k) else ""}</span>{esc(n)}<small>{pts} %</small></li>'
+            for k, n, pts, _ in m.ETAPAS)
         contacto = []
         if p.x:
             contacto.append(f'<a href="https://x.com/{esc(p.x)}" rel="noopener nofollow">@{esc(p.x)} en X</a>')
@@ -458,8 +461,11 @@ class Sitio:
             contacto.append(f"Discord: <b>{esc(p.discord)}</b>")
         equipo = ", ".join(esc(e) for e in p.equipo) or "—"
         bloqueos = ""
+        if p.ultimo and p.ultimo.funciona:
+            bloqueos += ('<h2 class="sub-h2">Qué funciona</h2><ul class="lista-ok">'
+                         + "".join(f"<li>{esc(b)}</li>" for b in p.ultimo.funciona) + "</ul>")
         if p.ultimo and p.ultimo.bloqueos:
-            bloqueos = ('<h2 class="sub-h2">Qué lo bloquea</h2><ul class="lista-ko">'
+            bloqueos += ('<h2 class="sub-h2">Qué lo bloquea</h2><ul class="lista-ko">'
                         + "".join(f"<li>{esc(b)}</li>" for b in p.ultimo.bloqueos) + "</ul>")
         bitacora = "".join(self._avance_li(p, a, root, con_proyecto=False) for a in reversed(p.avances))
         if not bitacora:
@@ -471,16 +477,18 @@ class Sitio:
   <h1>{esc(p.nombre)}</h1>
   <p class="entradilla">{esc(p.descripcion)}</p>
   <div class="ficha-resumen tarjeta">
-    <div class="grande"><b>{p.progreso}<small>%</small></b><span>progreso</span>{barra(p.progreso)}</div>
+    <div class="grande"><b>{pct_txt(p.progreso)}<small>%</small></b><span>puntuación</span>{barra_pista(p.progreso, "pequena")}</div>
     <div><b>{fps_txt(p.fps)}</b><span>FPS medios</span></div>
-    <div><b><span class="fase fase-{esc(p.fase)}">{esc(m.FASES[p.fase])}</span></b><span>fase</span></div>
+    <div><b><span class="fase etapa-{esc(p.etapa)}">{esc(m.ETAPA_NOMBRE[p.etapa])}</span></b><span>etapa</span></div>
     <div>{sello(p.verificacion)}<span>actualizado {esc(hace(p.actualizado, self.hoy))}</span></div>
   </div>
 </section>
 <section class="bloque dos-col">
   <div class="tarjeta">
-    <h2>Qué funciona</h2>
+    <h2>Hasta dónde llega</h2>
     <ul class="hitos">{hitos}</ul>
+    <h2 class="sub-h2">Pasado Jugable</h2>
+    {self._barras_html(p.ultimo)}
     {bloqueos}
   </div>
   <div class="tarjeta">
@@ -507,7 +515,7 @@ class Sitio:
   </aside>
 </section>"""
         return self.pagina(f"{p.nombre} · HispaPort",
-                           f"{p.nombre} ({m.PAISES[p.pais]}): {p.progreso} % de progreso en HispaPort.",
+                           f"{p.nombre} ({m.PAISES[p.pais]}): {pct_txt(p.progreso)} / 100 en HispaPort.",
                            cuerpo, root, "ficha")
 
     def _grafica(self, p: m.Proyecto) -> str:
@@ -536,13 +544,20 @@ class Sitio:
   {f'<polyline class="l-fps" points="{fps}"/>' if fps.count(",") >= 2 else ""}
   {puntos}
 </svg>
-<p class="leyenda"><span class="ley-prog">Progreso (0-100 %)</span><span class="ley-fps">FPS (0-{fps_max:g})</span>
+<p class="leyenda"><span class="ley-prog">Puntuación (0-100)</span><span class="ley-fps">FPS (0-{fps_max:g})</span>
 <span>{esc(fecha_corta(pts[0].fecha))} → {esc(fecha_corta(pts[-1].fecha))}</span></p>"""
 
     # ------------------------------------------------------------ participar
     def participar(self) -> str:
         root = ""
-        puntos = "".join(f"<tr><td>{esc(t)}</td><td>+{peso}</td></tr>" for _, t, peso in m.HITOS)
+        etapas = "".join(f"<tr><td><b>{esc(n)}</b><small>{esc(d)}</small></td><td>{pts}</td></tr>"
+                         for _, n, pts, d in m.ETAPAS)
+        barras = []
+        for k, n, mx, d in m.BARRAS:
+            niveles = (" → ".join(m.NIVELES[k].values()) if k in m.NIVELES
+                       else f"{m.FPS_REFERENCIA} FPS o más = puntuación completa.")
+            barras.append(f'<li><p><b>{esc(n)}</b><span>{pct_txt(mx)} pts</span></p>'
+                          f'<p>{esc(d)}</p><p class="niveles-txt">{esc(niveles)}</p></li>')
         sin_repo = "" if self.repo else (
             '<p class="nota">Los formularios se activan cuando la web esté publicada en GitHub.</p>')
         cuerpo = f"""
@@ -561,18 +576,25 @@ class Sitio:
   <div class="tarjeta paso-grande">
     <span class="num">2</span>
     <h2>Publica avances</h2>
-    <p>Cada vez que consigas algo: marca qué funciona, la fase, los FPS y tu equipo de pruebas. Adjunta evidencia para que salga como «Evidencia revisada».</p>
+    <p>Cada vez que consigas algo: hasta dónde llega, historia, gráficos, estabilidad, FPS y tu equipo de pruebas. Adjunta evidencia para que salga como «Evidencia revisada».</p>
     <a class="boton" href="{self.form_url('avance', root)}" rel="noopener">Publicar avance</a>
   </div>
 </section>
 {sin_repo}
 <section class="bloque dos-col">
   <div class="tarjeta" id="puntuacion">
-    <h2>Cómo se calcula el progreso</h2>
-    <p>Es la suma de los hitos que funcionan en tu último avance. Nada de porcentajes inventados: o funciona o no.</p>
-    <table class="tabla"><thead><tr><th>Hito</th><th>Puntos</th></tr></thead><tbody>{puntos}</tbody>
-    <tfoot><tr><td>Total</td><td>100</td></tr></tfoot></table>
-    <p class="nota">A igual progreso, va antes quien está mejor verificado, luego quien tiene más FPS y luego quien ha actualizado más recientemente.</p>
+    <h2>Cómo se puntúa (0-100)</h2>
+    <div class="tramo"><span class="tramo-num">0–50</span><div>
+      <h3>Llegar a jugable: una escalera</h3>
+      <p>Cuenta la etapa más alta que alcanza tu último avance.</p>
+      <table class="tabla"><thead><tr><th>Etapa</th><th>Puntos</th></tr></thead><tbody>{etapas}</tbody></table>
+    </div></div>
+    <div class="tramo"><span class="tramo-num">50–100</span><div>
+      <h3>Jugar bien: cuatro barras</h3>
+      <p>Pasado «Jugable», los últimos 50 puntos salen de cuatro barras en paralelo. Historia, gráficos y estabilidad siguen los niveles escritos.</p>
+      <ul class="barras-expl">{"".join(barras)}</ul>
+    </div></div>
+    <p class="nota">A igual puntuación, va antes quien está mejor verificado, luego quien tiene más FPS y luego quien ha actualizado más recientemente.</p>
   </div>
   <div class="tarjeta">
     <h2>Niveles de verificación</h2>
@@ -607,7 +629,8 @@ class Sitio:
             "generado": self.hoy.isoformat(),
             "proyectos": [
                 {"posicion": i + 1, "id": p.id, "nombre": p.nombre, "pais": p.pais, "enfoque": p.enfoque,
-                 "fase": p.fase, "progreso": p.progreso, "fps": p.fps, "verificacion": p.verificacion,
+                 "etapa": p.etapa, "puntuacion": p.progreso, "fps": p.fps, "verificacion": p.verificacion,
+                 "barras": {k: pts for k, _, pts, _, _ in p.ultimo.barras()} if p.ultimo else {},
                  "actualizado": p.actualizado.isoformat(), "avances": len(p.avances)}
                 for i, p in enumerate(self.proyectos)
             ],
@@ -620,7 +643,7 @@ class Sitio:
                          key=lambda t: (t[1].fecha, t[1].issue or 0), reverse=True)[:30]
         x = lambda t: html.escape(str(t), quote=False)  # noqa: E731
         items = "".join(
-            f"<item><title>{x(p.nombre)}: {x(m.FASES[a.fase])}, {a.progreso} %"
+            f"<item><title>{x(p.nombre)}: {x(m.ETAPA_NOMBRE[a.etapa])}, {pct_txt(a.progreso)} / 100"
             f"{f', {fps_txt(a.fps)} FPS' if a.fps is not None else ''}</title>"
             f"<link>{x(base)}proyecto/{x(p.id)}.html</link>"
             f"<guid isPermaLink=\"false\">hispaport-{x(p.id)}-{a.fecha.isoformat()}-{a.issue or 0}</guid>"

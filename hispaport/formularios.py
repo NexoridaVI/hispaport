@@ -52,12 +52,25 @@ ALTA = [
 AVANCE = [
     Campo("proyecto", "input", "Identificador del proyecto",
           "Aparece en vuestra ficha de HispaPort («ID del proyecto»).", True, placeholder="proyecto-vicecity"),
-    Campo("fase", "dropdown", "Fase actual", obligatorio=True, opciones=list(m.FASES.values())),
-    Campo("hitos", "checkboxes", "Qué funciona ya",
-          "Marca todo lo que funciona HOY. El progreso del ranking sale de aquí.",
-          opciones=[t for _, t, _ in m.HITOS]),
-    Campo("fps", "input", "FPS medios", "Opcional. Número aproximado jugando.", placeholder="24"),
+    Campo("etapa", "dropdown", "Hasta dónde llega",
+          "La etapa más alta que alcanzáis hoy. Da de 0 a 50 puntos: " + " · ".join(
+              f"{n} ({pts}): {d}" for _, n, pts, d in m.ETAPAS),
+          obligatorio=True, opciones=[n for _, n, _, _ in m.ETAPAS]),
+    Campo("historia", "dropdown", "Historia",
+          "Hasta dónde se puede jugar. Junto con gráficos, rendimiento y estabilidad, suma los últimos "
+          "50 puntos, pero solo cuenta si habéis llegado a «Jugable».",
+          opciones=list(m.HISTORIA.values())),
+    Campo("graficos", "dropdown", "Gráficos", "Lo cerca que está la imagen de la consola.",
+          opciones=list(m.GRAFICOS.values())),
+    Campo("estabilidad", "dropdown", "Estabilidad", "Cuánto aguanta sin cerrarse.",
+          opciones=list(m.ESTABILIDAD.values())),
+    Campo("fps", "input", "FPS medios",
+          "Opcional. Número aproximado jugando en el PC de pruebas (rendimiento = FPS ÷ 30, máx. 10 puntos).",
+          placeholder="24"),
     Campo("nota", "textarea", "Novedad", "Qué habéis conseguido desde el último avance. Sin enlaces (máx. 500).", True),
+    Campo("funciona", "textarea", "Qué funciona",
+          "Opcional. Lo más destacable que ya funciona, una cosa por línea (máx. 5 líneas de 160 caracteres).",
+          placeholder="Conducción y físicas de vehículos\nGuardado de partida"),
     Campo("bloqueos", "textarea", "Qué lo bloquea",
           "Opcional. Lo que falla o falta, una cosa por línea (máx. 5 líneas de 160 caracteres).",
           placeholder="Sin audio en cinemáticas\nTirones al compilar shaders"),
@@ -73,7 +86,7 @@ AVANCE = [
 FORMULARIOS = {
     "alta-proyecto": ("Registrar proyecto", "Da de alta tu port en el ranking hispano de HispaPort.",
                       "[Alta] ", ALTA),
-    "avance": ("Publicar avance", "Cuenta un progreso nuevo de tu proyecto (FPS, hitos, fase).",
+    "avance": ("Publicar avance", "Cuenta un progreso nuevo de tu proyecto: etapa, historia, gráficos, FPS y estabilidad.",
                "[Avance] ", AVANCE),
 }
 
@@ -191,8 +204,6 @@ def avance_desde_issue(cuerpo: str, numero: int, hoy: date, verificado: bool) ->
     pid = v["proyecto"].strip().lower()
     if not m.ID_RE.match(pid):
         raise m.DatoInvalido("El identificador del proyecto no es válido.")
-    textos = [t for _, t, _ in m.HITOS]
-    hitos = [k for (k, t, _) in m.HITOS if t in marcados(v["hitos"], textos)]
     if verificado:
         verif = "verificado"
     elif v["evidencia"].strip():
@@ -200,9 +211,13 @@ def avance_desde_issue(cuerpo: str, numero: int, hoy: date, verificado: bool) ->
     else:
         verif = "autodeclarado"
     datos = {
-        "fecha": hoy.isoformat(), "fase": _de_opcion(v["fase"], m.FASES, "Fase actual"), "hitos": hitos,
+        "fecha": hoy.isoformat(),
+        "etapa": _de_opcion(v["etapa"], m.ETAPA_NOMBRE, "Hasta dónde llega"),
+        "historia": _de_opcion(v["historia"], m.HISTORIA, "Historia") if v["historia"] else None,
+        "graficos": _de_opcion(v["graficos"], m.GRAFICOS, "Gráficos") if v["graficos"] else None,
+        "estabilidad": _de_opcion(v["estabilidad"], m.ESTABILIDAD, "Estabilidad") if v["estabilidad"] else None,
         "fps": v["fps"], "nota": v["nota"], "verificacion": verif, "issue": numero,
         "hardware": {k: v[k] for k in ("cpu", "gpu", "ram") if v[k]},
-        "bloqueos": v["bloqueos"],
+        "funciona": v["funciona"], "bloqueos": v["bloqueos"],
     }
     return pid, m.avance_desde_dict(datos)

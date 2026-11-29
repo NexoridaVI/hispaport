@@ -130,9 +130,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3r
 .antetitulo .pais b { background: none; padding: 0; color: var(--suave); }
 
 .fase { display: inline-block; font-size: .8rem; font-weight: 650; padding: .2rem .6rem; border-radius: 999px; background: var(--cristal-2); border: 1px solid var(--linea); color: var(--suave); white-space: nowrap; }
-.fase-arranca { color: #b4bdff; border-color: rgba(91,108,255,.35); }
-.fase-jugable-fallos { color: #d6c4ff; border-color: rgba(185,168,255,.35); }
-.fase-jugable, .fase-estable { color: var(--oro-claro); border-color: rgba(232,184,74,.4); }
+.etapa-exe, .etapa-frame { color: #b4bdff; border-color: rgba(91,108,255,.35); }
+.etapa-menu, .etapa-mundo { color: #d6c4ff; border-color: rgba(185,168,255,.35); }
+.etapa-jugable { color: var(--oro-claro); border-color: rgba(232,184,74,.4); }
 
 .sello { display: inline-block; font-size: .74rem; font-weight: 700; padding: .18rem .55rem; border-radius: 6px; white-space: nowrap; }
 .sello-verificado { background: rgba(232, 184, 74, .17); color: var(--oro-claro); }
@@ -231,6 +231,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3r
 .segmentos .seg:last-child { border-radius: 3px 999px 999px 3px; }
 .peso-10 { flex: 10 1 0; }
 .peso-15 { flex: 15 1 0; }
+.peso-50 { flex: 50 1 0; }
 .seg.si:nth-child(1) { background: #5b6cff; }
 .seg.si:nth-child(2) { background: #6f7dff; }
 .seg.si:nth-child(3) { background: #8490ff; }
@@ -472,3 +473,33 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 3r
 .x-98 { left: 98%; }
 .x-99 { left: 99%; }
 .x-100 { left: 100%; }
+
+/* Puntuación por etapas + cuatro barras */
+.pista-barra.pequena { height: 12px; margin: 1.1rem 0 .6rem; }
+.ficha-resumen .pista-barra.pequena { margin: .5rem 0 0; }
+.pista-etiquetas em { display: block; font-style: normal; font-size: .72rem; color: var(--tenue); font-weight: 500; margin-top: .15rem; white-space: normal; }
+.tp-metricas .no-cuenta .barra-valor { fill: rgba(143, 155, 255, .45); }
+.tp-metricas .no-cuenta b { color: var(--suave); }
+.nota-barras { font-size: .78rem; color: var(--tenue); margin: .5rem 0 0; }
+.lista-ok { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.lista-ok li { position: relative; padding-left: 1.4rem; color: var(--suave); font-size: .92rem; }
+.lista-ok li::before { content: "✓"; position: absolute; left: 0; color: var(--oro); font-weight: 800; }
+.tramo { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; padding: 1.1rem 0; border-top: 1px solid var(--linea); }
+.tramo:first-of-type { border-top: 0; }
+.tramo-num { font-size: 1.6rem; font-weight: 900; letter-spacing: -.03em; background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.1; }
+.tramo h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.tramo p { margin: 0 0 .6rem; color: var(--suave); }
+.tabla td small { display: block; color: var(--tenue); font-size: .8rem; }
+.barras-expl { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.barras-expl p { margin: 0; color: var(--suave); }
+.barras-expl p:first-child { display: flex; justify-content: space-between; gap: 1rem; }
+.barras-expl p:first-child b { color: var(--tinta); }
+.barras-expl p:first-child span { color: var(--oro); font-weight: 700; white-space: nowrap; }
+.barras-expl .niveles-txt { font-size: .82rem; color: var(--tenue); margin-top: .2rem; }
+@media (max-width: 760px) {
+  .tramo { grid-template-columns: 1fr; gap: .3rem; }
+  .pista-etiquetas em { display: none; }
+}
+
+/* En la ficha las barras van en media columna: 2 x 2 */
+.dos-col .tp-metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 0; padding-top: 0; }

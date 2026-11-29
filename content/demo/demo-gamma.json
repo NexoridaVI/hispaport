@@ -17,21 +17,15 @@
   "avances": [
     {
       "fecha": "2026-11-26",
-      "fase": "arranca",
-      "hitos": [
-        "arranca",
-        "menu",
-        "mundo"
-      ],
-      "nota": "Carga el mundo pero el control no responde todavía.",
+      "etapa": "menu",
+      "nota": "Llega al menú principal y se puede navegar.",
       "verificacion": "autodeclarado",
-      "fps": 4,
       "hardware": {
         "gpu": "RTX 3060"
       },
       "issue": 6,
       "bloqueos": [
-        "El mando y el teclado no responden dentro del mundo"
+        "Se cierra al cargar partida"
       ]
     }
   ]

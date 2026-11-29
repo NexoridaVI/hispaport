@@ -16,37 +16,31 @@
   "avances": [
     {
       "fecha": "2026-11-22",
-      "fase": "arranca",
-      "hitos": [
-        "arranca",
-        "menu"
-      ],
-      "nota": "Llega al menú principal.",
+      "etapa": "frame",
+      "nota": "Primera imagen en pantalla: el logo de carga.",
       "verificacion": "revisado",
       "issue": 2
     },
     {
       "fecha": "2026-11-27",
-      "fase": "jugable-fallos",
-      "hitos": [
-        "arranca",
-        "menu",
-        "mundo",
-        "control"
-      ],
-      "nota": "Carga el mundo con artefactos gráficos, se puede mover al personaje.",
-      "verificacion": "revisado",
+      "etapa": "mundo",
+      "graficos": "formas",
       "fps": 6,
+      "nota": "Carga el mundo con artefactos gráficos.",
+      "verificacion": "revisado",
       "hardware": {
         "cpu": "i7-12700K",
         "gpu": "RX 7800 XT",
         "ram": "32 GB"
       },
       "issue": 7,
+      "funciona": [
+        "Menús y carga de partida"
+      ],
       "bloqueos": [
-        "Artefactos gráficos en reflejos y agua",
+        "El control no responde dentro del mundo",
         "Sin audio",
-        "Se cierra tras unos 10 minutos"
+        "Iluminación casi en negro"
       ]
     }
   ]
