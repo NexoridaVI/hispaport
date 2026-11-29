@@ -173,7 +173,7 @@ class Sitio:
   <h1>Los ports de GTA VI<br><span class="degradado">hechos en español</span></h1>
   <p class="entradilla">El ranking de los equipos hispanohablantes que intentan llevar GTA VI a PC. Cada equipo publica sus avances y la comunidad sigue su progreso semana a semana.</p>
   <div class="acciones">
-    <a class="boton boton-principal" href="{self.form_url('alta-proyecto', root)}" rel="noopener">Registrar mi proyecto</a>
+    <button class="boton boton-principal" type="button" data-registro-proximamente>Registrar mi proyecto</button>
     <a class="boton" href="{self.form_url('avance', root)}" rel="noopener">Publicar un avance</a>
   </div>
 </section>"""
@@ -199,7 +199,7 @@ class Sitio:
   <div class="tarjeta vacio">
     <h2>Aún no hay proyectos</h2>
     <p>¿Estás portando GTA VI desde España o Latinoamérica? Registra tu proyecto y sé el primero del ranking.</p>
-    <a class="boton boton-principal" href="{self.form_url('alta-proyecto', root)}" rel="noopener">Registrar mi proyecto</a>
+    <button class="boton boton-principal" type="button" data-registro-proximamente>Registrar mi proyecto</button>
   </div>
 </section>"""
 
@@ -571,7 +571,7 @@ class Sitio:
     <span class="num">1</span>
     <h2>Registra el proyecto</h2>
     <p>Nombre, país, enfoque técnico y equipo. Necesitas una cuenta de GitHub, que es la que podrá publicar avances (puedes añadir coautores).</p>
-    <a class="boton boton-principal" href="{self.form_url('alta-proyecto', root)}" rel="noopener">Registrar proyecto</a>
+    <button class="boton boton-principal" type="button" data-registro-proximamente>Registrar proyecto</button>
   </div>
   <div class="tarjeta paso-grande">
     <span class="num">2</span>

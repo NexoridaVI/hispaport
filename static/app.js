@@ -1,3 +1,7 @@
+document.querySelectorAll("[data-registro-proximamente]").forEach((boton) => {
+  boton.addEventListener("click", () => window.alert("Disponible muy pronto"));
+});
+
 // HispaPort: filtro por país del ranking. La web funciona igual sin JavaScript.
 (() => {
   const chips = document.querySelectorAll(".chip[data-filtro]");
