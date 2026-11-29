@@ -125,6 +125,14 @@ class Formularios(unittest.TestCase):
         _, a3 = f.avance_desde_issue(cuerpo(f.AVANCE, AVANCE_OK), 5, HOY, verificado=True)
         self.assertEqual(a3.verificacion, "verificado")
 
+    def test_bloqueos(self):
+        _, a = f.avance_desde_issue(cuerpo(f.AVANCE, {**AVANCE_OK, "bloqueos": "- Sin audio\n\n• Tirones"}), 5, HOY, False)
+        self.assertEqual(a.bloqueos, ["Sin audio", "Tirones"])
+        with self.assertRaises(m.DatoInvalido):
+            f.avance_desde_issue(cuerpo(f.AVANCE, {**AVANCE_OK, "bloqueos": "\n".join("abcdef")}), 5, HOY, False)
+        with self.assertRaises(m.DatoInvalido):
+            f.avance_desde_issue(cuerpo(f.AVANCE, {**AVANCE_OK, "bloqueos": "baja en mega.nz https://x"}), 5, HOY, False)
+
     def test_encabezado_inyectado_no_cambia_campos_anteriores(self):
         # Un «### País» escrito en la descripción no puede cambiar el país (va antes en el formulario).
         trampa = {**ALTA_OK, "descripcion": "Hola\n\n### País\n\nEspaña"}
@@ -207,6 +215,27 @@ class Web(unittest.TestCase):
             self.assertNotIn("<script>alert", pagina)
             self.assertNotIn("<img src=x", pagina)
             self.assertNotIn("<b>hola</b>", pagina)
+
+    def test_panel_vacio_y_con_lider(self):
+        vacio = Sitio({"repo": "a/b"}, [], HOY).portada()
+        self.assertIn("Todavía no hay líder", vacio)
+        self.assertNotIn('class="tp', vacio, "sin proyectos no hay tarjetas")
+        demos = m.cargar_proyectos(RAIZ / "content" / "demo")
+        s = Sitio({"repo": "a/b"}, demos, HOY)
+        html_ = s.portada()
+        lider = s.proyectos[0]
+        self.assertIn(f'<span class="degradado">{lider.progreso}</span>', html_)
+        self.assertIn("avatar x-", html_)
+        self.assertIn("Qué lo bloquea", html_)
+        self.assertEqual(html_.count('<li class="tp'), len(demos))
+
+    def test_serie_lider_no_baja_si_nadie_empeora(self):
+        demos = m.cargar_proyectos(RAIZ / "content" / "demo")
+        serie = Sitio({}, demos, HOY)._serie_lider()
+        self.assertEqual(serie[-1][0], HOY)
+        valores = [v for _, v in serie]
+        self.assertEqual(valores, sorted(valores))
+        self.assertEqual(valores[-1], max(p.progreso for p in demos))
 
     def test_enlace_formulario_con_proyecto(self):
         s = Sitio({"repo": "HispaPort/hispaport"}, [], HOY)

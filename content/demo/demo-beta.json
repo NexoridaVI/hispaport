@@ -42,7 +42,12 @@
         "gpu": "RX 7800 XT",
         "ram": "32 GB"
       },
-      "issue": 7
+      "issue": 7,
+      "bloqueos": [
+        "Artefactos gráficos en reflejos y agua",
+        "Sin audio",
+        "Se cierra tras unos 10 minutos"
+      ]
     }
   ]
 }

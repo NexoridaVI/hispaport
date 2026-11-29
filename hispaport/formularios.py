@@ -58,6 +58,9 @@ AVANCE = [
           opciones=[t for _, t, _ in m.HITOS]),
     Campo("fps", "input", "FPS medios", "Opcional. Número aproximado jugando.", placeholder="24"),
     Campo("nota", "textarea", "Novedad", "Qué habéis conseguido desde el último avance. Sin enlaces (máx. 500).", True),
+    Campo("bloqueos", "textarea", "Qué lo bloquea",
+          "Opcional. Lo que falla o falta, una cosa por línea (máx. 5 líneas de 160 caracteres).",
+          placeholder="Sin audio en cinemáticas\nTirones al compilar shaders"),
     Campo("cpu", "input", "CPU de pruebas", placeholder="Ryzen 7 5800X3D"),
     Campo("gpu", "input", "GPU de pruebas", placeholder="RTX 4070"),
     Campo("ram", "input", "RAM", placeholder="32 GB"),
@@ -200,5 +203,6 @@ def avance_desde_issue(cuerpo: str, numero: int, hoy: date, verificado: bool) ->
         "fecha": hoy.isoformat(), "fase": _de_opcion(v["fase"], m.FASES, "Fase actual"), "hitos": hitos,
         "fps": v["fps"], "nota": v["nota"], "verificacion": verif, "issue": numero,
         "hardware": {k: v[k] for k in ("cpu", "gpu", "ram") if v[k]},
+        "bloqueos": v["bloqueos"],
     }
     return pid, m.avance_desde_dict(datos)

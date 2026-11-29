@@ -51,6 +51,15 @@ HITOS: list[tuple[str, str, int]] = [
     ("estable", "30 minutos sin cierres", 15),
 ]
 HITO_TEXTO = {k: t for k, t, _ in HITOS}
+HITO_CORTO = {"arranca": "Arranca", "menu": "Menú", "mundo": "Mundo", "control": "Control",
+              "conducir": "Conducir", "misiones": "Misiones", "audio": "Audio", "estable": "Estable"}
+# Mini-barras de la tarjeta: cada grupo es una parte del progreso (se muestra en % del grupo).
+GRUPOS: list[tuple[str, list[str]]] = [
+    ("Arranque", ["arranca", "menu"]),
+    ("Jugabilidad", ["mundo", "control", "conducir", "misiones"]),
+    ("Acabado", ["audio", "estable"]),
+]
+FPS_OBJETIVO = 60
 HITO_PESO = {k: p for k, _, p in HITOS}
 
 VERIFICACION: dict[str, str] = {
@@ -80,6 +89,7 @@ class Avance:
     hardware: dict[str, str] = field(default_factory=dict)
     verificacion: str = "autodeclarado"
     issue: int | None = None
+    bloqueos: list[str] = field(default_factory=list)
 
     @property
     def progreso(self) -> int:
@@ -231,6 +241,12 @@ def avance_desde_dict(d: dict) -> Avance:
     issue = d.get("issue")
     if issue is not None and (not isinstance(issue, int) or issue < 1):
         raise DatoInvalido("Número de issue no válido.")
+    bloqueos = d.get("bloqueos", []) or []
+    if isinstance(bloqueos, str):
+        bloqueos = [b.strip(" -•*	") for b in bloqueos.splitlines()]
+    bloqueos = [b for b in bloqueos if isinstance(b, str) and b.strip()]
+    if len(bloqueos) > 5:
+        raise DatoInvalido("«Qué lo bloquea»: como mucho 5 líneas.")
     return Avance(
         fecha=_fecha(d.get("fecha"), "fecha"),
         fase=fase,
@@ -240,6 +256,7 @@ def avance_desde_dict(d: dict) -> Avance:
         hardware={k: v for k, v in hardware.items() if v},
         verificacion=verif,
         issue=issue,
+        bloqueos=[limpiar_texto(b, "qué lo bloquea", 160) for b in bloqueos],
     )
 
 
@@ -285,6 +302,8 @@ def avance_a_dict(a: Avance) -> dict:
         d["fps"] = a.fps
     if a.hardware:
         d["hardware"] = a.hardware
+    if a.bloqueos:
+        d["bloqueos"] = a.bloqueos
     if a.issue is not None:
         d["issue"] = a.issue
     return d

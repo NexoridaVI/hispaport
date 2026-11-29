@@ -63,7 +63,11 @@
         "gpu": "RTX 4070",
         "ram": "32 GB"
       },
-      "issue": 9
+      "issue": 9,
+      "bloqueos": [
+        "Las misiones se cierran al empezar la segunda cinemática",
+        "Tirones la primera vez mientras compila shaders"
+      ]
     }
   ]
 }

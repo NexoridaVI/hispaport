@@ -29,7 +29,10 @@
       "hardware": {
         "gpu": "RTX 3060"
       },
-      "issue": 6
+      "issue": 6,
+      "bloqueos": [
+        "El mando y el teclado no responden dentro del mundo"
+      ]
     }
   ]
 }
